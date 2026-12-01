@@ -1,9 +1,14 @@
 local FS, CW = 20, 12
 local RIGHT, LEFT = "><(((('>", "<'))))><"
-local x, y, vx, vy, t = 100.0, 200.0, 70.0, 12.0, 0.0
-local AMP, SPEED, PHASE = 4, 6.0, 0.7
+local x, y = 100.0, 200.0
+local vx, vy, tvx, tvy = 60.0, 0.0, 60.0, 0.0
+local AMP, SPEED, PHASE = 4, 1.0, 0.7
+local STEP, MARGIN = 1 / 30, 120
+local facing = true
+local nextPick, phase, acc = 0.0, 0.0, 0.0
 
 layer.setNeedsFrameTick(true)
+math.randomseed(noctalia.nowMs())
 
 local font = noctalia.loadFont("")
 
@@ -34,22 +39,46 @@ local function fishRow(facingRight: boolean, time: number)
 	return ui.row({ align = "start" }, cols)
 end
 
-function onFrameTick(deltaMs)
-	local dt = (tonumber(deltaMs) or 0) / 1000
-	t = t + dt
-	x = x + vx * dt
-	y = y + vy * dt
+local function rnd(a: number, b: number): number
+	return a + math.random() * (b - a)
+end
 
-	if x < 0 then x = 0; vx = math.abs(vx)
-	elseif x > W - FW then x = W - FW; vx = -math.abs(vx) end
-	if y < 0 then y = 0; vy = math.abs(vy)
-	elseif y > H - FH then y = H - FH; vy = -math.abs(vy) end
+local function pickTarget()
+	local dir = tvx >= 0 and 1 or -1
+	if math.random() < 0.15 then dir = -dir end
+	tvx = dir * rnd(30, 90)
+	tvy = rnd(-25, 25)
+	nextPick = rnd(2, 6)
+end
+
+function onFrameTick(deltaMs)
+	acc = acc + (tonumber(deltaMs) or 0) / 1000
+	if acc < STEP then return end
+	local dt = acc
+	acc = 0
+
+	nextPick = nextPick - dt
+	if nextPick <= 0 then pickTarget() end
+
+	if x < MARGIN then tvx = math.abs(tvx)
+	elseif x > W - FW - MARGIN then tvx = -math.abs(tvx) end
+	if y < MARGIN then tvy = math.abs(tvy)
+	elseif y > H - FH - MARGIN then tvy = -math.abs(tvy) end
+
+	local k = math.min(1, dt * 2)
+	vx = vx + (tvx - vx) * k
+	vy = vy + (tvy - vy) * k
+	x = math.clamp(x + vx * dt, 0, W - FW)
+	y = math.clamp(y + vy * dt, 0, H - FH)
+
+	if vx > 10 then facing = true elseif vx < -10 then facing = false end
+	phase = phase + dt * (3 + 0.06 * math.sqrt(vx * vx + vy * vy))
 
 	layer.render(ui.column({ flexGrow = 1, align = "start" }, {
-		ui.spacer({ height = y, flexGrow = 0 }),
+		ui.spacer({ height = math.floor(y + 0.5), flexGrow = 0 }),
 		ui.row({ align = "start" }, {
-			ui.spacer({ width = x, flexGrow = 0 }),
-			fishRow(vx > 0, t),
+			ui.spacer({ width = math.floor(x + 0.5), flexGrow = 0 }),
+			fishRow(facing, phase),
 		}),
 	}))
 end
