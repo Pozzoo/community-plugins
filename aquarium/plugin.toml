@@ -1,0 +1,25 @@
+id = "pozzoo/aquarium"
+name = "Aquarium"
+version = "0.1.0"
+plugin_api = 52 #TODO: CHECK IF API LEVEL IS CORRECT
+author = "Pozzoo"
+license = "MIT"
+tags = [] #TODO: FIND TAGS
+icon = "at" #TODO: CHANGE ICON
+dependencies = [] #TODO: FIND DEPENDENCIES
+description = "" #TODO: CREATE DESCRIPTION
+
+[[layer]]
+id = "fish"
+entry = "fish.luau"
+layer = "overlay"
+anchors = ["top", "bottom", "left", "right"]
+exclusive_zone = -1
+keyboard = "none"
+click_through = true
+output = "focused"
+visible = true
+
+#TODO: settings to add:
+#TODO: fih maximum opacity
+#TODO: fih font size
