@@ -32,6 +32,7 @@ body:
         - agent-glow
         - agentik
         - agy
+        - ai-hub
         - ai-triage
         - ai-usagebar
         - airpods
@@ -313,6 +314,7 @@ body:
         - screen-mirror
         - screen-time
         - screen-toolkit
+        - screenshot-menu
         - scroll-indicator
         - settings-to-nix
         - share-wifi
@@ -380,6 +382,7 @@ body:
         - umbriel-settings
         - umbriel-submap
         - undershell
+        - unified-taskbar
         - upbeat
         - usb-manager
         - usbeehive
@@ -396,6 +399,7 @@ body:
         - w-engine
         - wallpaper-brightness
         - wallpaper-deck
+        - wallpaper-station
         - wallpaper-switcher
         - wallpaper-widget
         - warp
